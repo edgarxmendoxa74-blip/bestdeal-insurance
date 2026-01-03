@@ -4,7 +4,14 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables');
+  const missing = [];
+  if (!supabaseUrl) missing.push('VITE_SUPABASE_URL');
+  if (!supabaseAnonKey) missing.push('VITE_SUPABASE_ANON_KEY');
+
+  throw new Error(
+    `Missing Supabase environment variables: ${missing.join(', ')}. ` +
+    'Please ensure these are set in your .env file (local) or Vercel project settings (production).'
+  );
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -12,49 +19,16 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 export type Database = {
   public: {
     Tables: {
-      categories: {
+      services: {
         Row: {
           id: string;
           name: string;
-          icon: string;
-          sort_order: number;
+          description: string;
+          price: number;
+          processing_time: string;
+          requirements: string[];
           active: boolean;
-          created_at: string;
-          updated_at: string;
-        };
-        Insert: {
-          id: string;
-          name: string;
-          icon: string;
-          sort_order?: number;
-          active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-        Update: {
-          id?: string;
-          name?: string;
-          icon?: string;
-          sort_order?: number;
-          active?: boolean;
-          created_at?: string;
-          updated_at?: string;
-        };
-      };
-      menu_items: {
-        Row: {
-          id: string;
-          name: string;
-          description: string;
-          base_price: number;
-          category: string;
-          popular: boolean;
-          available: boolean;
-          image_url: string | null;
-          discount_price: number | null;
-          discount_start_date: string | null;
-          discount_end_date: string | null;
-          discount_active: boolean;
+          category: 'registration' | 'orcr' | 'insurance';
           created_at: string;
           updated_at: string;
         };
@@ -62,15 +36,11 @@ export type Database = {
           id?: string;
           name: string;
           description: string;
-          base_price: number;
-          category: string;
-          popular?: boolean;
-          available?: boolean;
-          image_url?: string | null;
-          discount_price?: number | null;
-          discount_start_date?: string | null;
-          discount_end_date?: string | null;
-          discount_active?: boolean;
+          price: number;
+          processing_time: string;
+          requirements: string[];
+          active?: boolean;
+          category: 'registration' | 'orcr' | 'insurance';
           created_at?: string;
           updated_at?: string;
         };
@@ -78,124 +48,157 @@ export type Database = {
           id?: string;
           name?: string;
           description?: string;
-          base_price?: number;
-          category?: string;
-          popular?: boolean;
-          available?: boolean;
-          image_url?: string | null;
-          discount_price?: number | null;
-          discount_start_date?: string | null;
-          discount_end_date?: string | null;
-          discount_active?: boolean;
+          price?: number;
+          processing_time?: string;
+          requirements?: string[];
+          active?: boolean;
+          category?: 'registration' | 'orcr' | 'insurance';
           created_at?: string;
           updated_at?: string;
         };
       };
-      variations: {
-        Row: {
-          id: string;
-          menu_item_id: string;
-          name: string;
-          price: number;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          menu_item_id: string;
-          name: string;
-          price: number;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          menu_item_id?: string;
-          name?: string;
-          price?: number;
-          created_at?: string;
-        };
-      };
-      add_ons: {
-        Row: {
-          id: string;
-          menu_item_id: string;
-          name: string;
-          price: number;
-          category: string;
-          created_at: string;
-        };
-        Insert: {
-          id?: string;
-          menu_item_id: string;
-          name: string;
-          price: number;
-          category: string;
-          created_at?: string;
-        };
-        Update: {
-          id?: string;
-          menu_item_id?: string;
-          name?: string;
-          price?: number;
-          category?: string;
-          created_at?: string;
-        };
-      };
-      payment_methods: {
+      insurance_providers: {
         Row: {
           id: string;
           name: string;
-          account_number: string;
-          account_name: string;
-          qr_code_url: string;
           active: boolean;
-          sort_order: number;
           created_at: string;
-          updated_at: string;
         };
         Insert: {
-          id: string;
+          id?: string;
           name: string;
-          account_number: string;
-          account_name: string;
-          qr_code_url: string;
           active?: boolean;
-          sort_order?: number;
           created_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
           name?: string;
-          account_number?: string;
-          account_name?: string;
-          qr_code_url?: string;
           active?: boolean;
-          sort_order?: number;
           created_at?: string;
-          updated_at?: string;
         };
       };
-      site_settings: {
+      customer_applications: {
         Row: {
           id: string;
-          value: string;
-          type: string;
-          description: string | null;
+          service_id: string | null;
+          status: 'pending' | 'processing' | 'approved' | 'released';
+          full_name: string;
+          mobile_number: string;
+          email: string;
+          complete_address: string;
+          plate_number: string | null;
+          vehicle_type: 'car' | 'motorcycle' | 'truck' | 'other';
+          make_model: string;
+          year_model: number;
+          chassis_number: string | null;
+          engine_number: string | null;
+          color: string | null;
+          fuel_type: string | null;
+          lto_expiry_date: string | null;
+          mv_file_number: string | null;
+          insurance_type: 'ctpl' | 'comprehensive' | null;
+          insurance_provider: string | null;
+          coverage_amount: number | null;
+          policy_start_date: string | null;
+          policy_end_date: string | null;
+          payment_method: 'gcash' | 'maya' | 'bank_transfer' | 'cash' | null;
+          payment_reference: string | null;
+          payment_amount: number | null;
+          payment_status: 'pending' | 'paid' | 'verified';
+          data_consent: boolean;
+          created_at: string;
           updated_at: string;
         };
         Insert: {
-          id: string;
-          value: string;
-          type?: string;
-          description?: string | null;
+          id?: string;
+          service_id?: string | null;
+          status?: 'pending' | 'processing' | 'approved' | 'released';
+          full_name: string;
+          mobile_number: string;
+          email: string;
+          complete_address: string;
+          plate_number?: string | null;
+          vehicle_type: 'car' | 'motorcycle' | 'truck' | 'other';
+          make_model: string;
+          year_model: number;
+          chassis_number?: string | null;
+          engine_number?: string | null;
+          color?: string | null;
+          fuel_type?: string | null;
+          lto_expiry_date?: string | null;
+          mv_file_number?: string | null;
+          insurance_type?: 'ctpl' | 'comprehensive' | null;
+          insurance_provider?: string | null;
+          coverage_amount?: number | null;
+          policy_start_date?: string | null;
+          policy_end_date?: string | null;
+          payment_method?: 'gcash' | 'maya' | 'bank_transfer' | 'cash' | null;
+          payment_reference?: string | null;
+          payment_amount?: number | null;
+          payment_status?: 'pending' | 'paid' | 'verified';
+          data_consent: boolean;
+          created_at?: string;
           updated_at?: string;
         };
         Update: {
           id?: string;
-          value?: string;
-          type?: string;
-          description?: string | null;
+          service_id?: string | null;
+          status?: 'pending' | 'processing' | 'approved' | 'released';
+          full_name?: string;
+          mobile_number?: string;
+          email?: string;
+          complete_address?: string;
+          plate_number?: string | null;
+          vehicle_type?: 'car' | 'motorcycle' | 'truck' | 'other';
+          make_model?: string;
+          year_model?: number;
+          chassis_number?: string | null;
+          engine_number?: string | null;
+          color?: string | null;
+          fuel_type?: string | null;
+          lto_expiry_date?: string | null;
+          mv_file_number?: string | null;
+          insurance_type?: 'ctpl' | 'comprehensive' | null;
+          insurance_provider?: string | null;
+          coverage_amount?: number | null;
+          policy_start_date?: string | null;
+          policy_end_date?: string | null;
+          payment_method?: 'gcash' | 'maya' | 'bank_transfer' | 'cash' | null;
+          payment_reference?: string | null;
+          payment_amount?: number | null;
+          payment_status?: 'pending' | 'paid' | 'verified';
+          data_consent?: boolean;
+          created_at?: string;
           updated_at?: string;
+        };
+      };
+      uploaded_documents: {
+        Row: {
+          id: string;
+          application_id: string;
+          document_type: 'valid_id' | 'previous_orcr' | 'deed_of_sale' | 'authorization_letter' | 'payment_proof';
+          file_url: string;
+          file_name: string;
+          file_size: number | null;
+          uploaded_at: string;
+        };
+        Insert: {
+          id?: string;
+          application_id: string;
+          document_type: 'valid_id' | 'previous_orcr' | 'deed_of_sale' | 'authorization_letter' | 'payment_proof';
+          file_url: string;
+          file_name: string;
+          file_size?: number | null;
+          uploaded_at?: string;
+        };
+        Update: {
+          id?: string;
+          application_id?: string;
+          document_type?: 'valid_id' | 'previous_orcr' | 'deed_of_sale' | 'authorization_letter' | 'payment_proof';
+          file_url?: string;
+          file_name?: string;
+          file_size?: number | null;
+          uploaded_at?: string;
         };
       };
     };
